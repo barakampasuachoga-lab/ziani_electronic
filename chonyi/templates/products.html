@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Products - Ziani Electronic{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Our Products</h1>
+    <p>Browse our wide selection of quality electronics</p>
+</div>
+
+<div class="products-layout">
+    <aside class="filters-sidebar">
+        <div class="filter-section">
+            <h3><i class="fas fa-filter"></i> Categories</h3>
+            <ul class="category-list">
+                <li><a href="{% url 'products' %}" class="{% if not selected_category %}active{% endif %}">All Products</a></li>
+                {% for category in categories %}
+                <li><a href="?category={{ category.id }}" class="{% if selected_category == category.id|stringformat:'s' %}active{% endif %}">{{ category.name }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </aside>
+
+    <main class="products-main">
+        <div class="products-grid">
+            {% for product in products %}
+            <div class="product-card">
+                <div class="product-badge">
+                    {% if product.stock < 10 %}
+                    <span class="low-stock">Low Stock</span>
+                    {% endif %}
+                </div>
+                <div class="product-image">
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" onerror="this.src='{% static 'images/placeholder.jpg' %}'">
+                    {% if product.stock <= 0 %}
+                    <div class="out-of-stock-overlay"><span>Out of Stock</span></div>
+                    {% endif %}
+                </div>
+                <div class="product-info">
+                    <h3>{{ product.name }}</h3>
+                    <p class="product-description">{{ product.description|truncatewords:15 }}</p>
+                    <div class="product-price-section">
+                        <!-- CLICK PRICE TO ADD TO CART -->
+                        <span class="current-price clickable-price" data-product-id="{{ product.id }}">KES {{ product.price }}</span>
+                    </div>
+                    <button class="btn-add-to-cart" data-product-id="{{ product.id }}" {% if product.stock <= 0 %}disabled{% endif %}>
+                        <i class="fas fa-cart-plus"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="no-products">
+                <i class="fas fa-box-open"></i>
+                <h3>No products found</h3>
+                <p>Try adjusting your search or filters</p>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // CLICK PRICE TO ADD TO CART
+    document.querySelectorAll('.clickable-price').forEach(element => {
+        element.addEventListener('click', function() {
+            const productId = this.getAttribute('data-product-id');
+            addToCart(productId, this);
+        });
+    });
+    
+    // BUTTON ALSO WORKS
+    document.querySelectorAll('.btn-add-to-cart').forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.getAttribute('data-product-id');
+            addToCart(productId, this);
+        });
+    });
+    
+    function addToCart(productId, element) {
+        const originalText = element.innerHTML;
+        element.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+        element.style.pointerEvents = 'none';
+        
+        fetch(`/add-to-cart/${productId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                updateCartCount(data.cart_count);
+                showNotification(data.message, 'success');
+                element.innerHTML = originalText;
+                element.style.pointerEvents = 'auto';
+            } else {
+                showNotification(data.message || 'Failed to add to cart', 'error');
+                element.innerHTML = originalText;
+                element.style.pointerEvents = 'auto';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred', 'error');
+            element.innerHTML = originalText;
+            element.style.pointerEvents = 'auto';
+        });
+    }
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    function updateCartCount(count) {
+        const cartCountElement = document.querySelector('.cart-count');
+        if (cartCountElement) {
+            cartCountElement.textContent = count;
+            if (count > 0) cartCountElement.style.display = 'inline-block';
+            else cartCountElement.style.display = 'none';
+        }
+    }
+    
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle"></i> ${message}`;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => notification.classList.add('show'), 100);
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => {
+                if (notification.parentNode) document.body.removeChild(notification);
+            }, 300);
+        }, 3000);
+    }
+});
+</script>
+{% endblock %}

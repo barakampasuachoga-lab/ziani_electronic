@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+
+{% block title %}M-Pesa Payment - Ziani Electronic{% endblock %}
+
+{% block content %}
+<div class="payment-container">
+    <div class="payment-card">
+        <div class="payment-header">
+            <div class="payment-icon">
+                <i class="fas fa-mobile-alt"></i>
+            </div>
+            <h1>M-Pesa Payment Prompt</h1>
+        </div>
+        
+        <div class="payment-message">
+            <p>An STK Push has been sent to your phone number ending with <strong>{{ order.phone_number|slice:"-4:" }}</strong></p>
+            <p class="amount">Amount: <strong>KES {{ order.total_amount }}</strong></p>
+        </div>
+        
+        <div class="phone-animation">
+            <div class="phone-screen">
+                <div class="mpesa-header">
+                    <div class="mpesa-logo">M-PESA</div>
+                </div>
+                <div class="prompt-content">
+                    <p class="prompt-title">Pay Bill</p>
+                    <p class="business-name">ZIANI ELECTRONIC</p>
+                    <p class="prompt-amount">KES {{ order.total_amount }}</p>
+                    <p class="prompt-instruction">Enter your M-Pesa PIN to complete payment</p>
+                </div>
+                <div class="pin-input">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>
+            <div class="phone-buttons">
+                <div class="button cancel">Cancel</div>
+                <div class="button ok">OK</div>
+            </div>
+        </div>
+        
+        <div class="payment-instructions">
+            <div class="instruction-item">
+                <i class="fas fa-info-circle"></i>
+                <span>Please check your phone and enter your M-Pesa PIN to complete the payment</span>
+            </div>
+            <div class="instruction-item">
+                <i class="fas fa-clock"></i>
+                <span>The prompt will expire in 2 minutes if not actioned</span>
+            </div>
+            <div class="instruction-item">
+                <i class="fas fa-mobile-alt"></i>
+                <span>Ensure your phone has sufficient balance</span>
+            </div>
+        </div>
+        
+        <div class="payment-status">
+            <div class="spinner"></div>
+            <p>Waiting for payment confirmation...</p>
+        </div>
+        
+        <div class="payment-footer">
+            <p><i class="fas fa-headset"></i> Need help? Contact us: <strong>+254 700 000 000</strong></p>
+        </div>
+    </div>
+</div>
+
+<style>
+.payment-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 70vh;
+    padding: 20px;
+    background: linear-gradient(135deg, #f5f7fa, #e4edf5);
+}
+.payment-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    padding: 50px;
+    max-width: 600px;
+    width: 100%;
+    text-align: center;
+}
+.payment-header { margin-bottom: 30px; }
+.payment-icon {
+    width: 100px;
+    height: 100px;
+    background: rgba(69, 123, 157, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 25px;
+    font-size: 4rem;
+    color: var(--accent-color);
+}
+.payment-card h1 {
+    font-size: 2.3rem;
+    color: var(--secondary-color);
+    margin-bottom: 10px;
+}
+.payment-message {
+    margin: 30px 0;
+    padding: 25px;
+    background: rgba(69, 123, 157, 0.05);
+    border-radius: 8px;
+    border-left: 4px solid var(--accent-color);
+}
+.payment-message p {
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+    color: var(--dark-color);
+}
+.amount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+.phone-animation {
+    background: #edf2f4;
+    border-radius: 30px;
+    padding: 30px 20px;
+    margin: 40px 0;
+    box-shadow: var(--shadow);
+    position: relative;
+    max-width: 350px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.phone-screen {
+    background: white;
+    border-radius: 25px;
+    padding: 30px;
+    margin-bottom: 20px;
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.1);
+    text-align: left;
+    position: relative;
+    height: 300px;
+    display: flex;
+    flex-direction: column;
+}
+.mpesa-header {
+    text-align: center;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #e0e0e0;
+    margin-bottom: 25px;
+}
+.mpesa-logo {
+    font-weight: 800;
+    font-size: 1.8rem;
+    color: #008000;
+    letter-spacing: 1px;
+}
+.prompt-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.prompt-title {
+    font-size: 1.3rem;
+    color: #555;
+    margin-bottom: 10px;
+}
+.business-name {
+    font-weight: 700;
+    font-size: 1.6rem;
+    color: var(--secondary-color);
+    margin: 10px 0;
+}
+.prompt-amount {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin: 15px 0;
+}
+.prompt-instruction {
+    color: #666;
+    font-size: 1.1rem;
+    margin-top: 20px;
+    line-height: 1.5;
+}
+.pin-input {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 25px;
+}
+.dot {
+    width: 18px;
+    height: 18px;
+    background: #333;
+    border-radius: 50%;
+}
+.phone-buttons {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 30px;
+    gap: 20px;
+}
+.button {
+    flex: 1;
+    background: #e9ecef;
+    padding: 12px;
+    border-radius: 15px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+.button.cancel {
+    background: #dc3545;
+    color: white;
+}
+.button.ok {
+    background: #28a745;
+    color: white;
+}
+.button:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+}
+.payment-instructions {
+    background: #e3f2fd;
+    border-radius: 8px;
+    padding: 25px;
+    margin: 30px 0;
+    text-align: left;
+}
+.instruction-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 15px;
+    padding: 12px;
+    background: white;
+    border-radius: 8px;
+    border-left: 3px solid var(--accent-color);
+}
+.instruction-item i {
+    color: var(--accent-color);
+    font-size: 1.3rem;
+    margin-top: 3px;
+}
+.instruction-item span {
+    color: var(--dark-color);
+    font-size: 1.05rem;
+    line-height: 1.5;
+}
+.payment-status {
+    margin: 40px 0;
+    padding: 30px;
+    background: #e8f5e9;
+    border-radius: 8px;
+    border-left: 4px solid var(--success-color);
+}
+.spinner {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid var(--accent-color);
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+.payment-footer {
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 2px solid var(--border-color);
+    color: var(--gray-color);
+}
+.payment-footer p {
+    font-size: 1.05rem;
+}
+.payment-footer i {
+    color: var(--accent-color);
+    margin-right: 10px;
+}
+</style>
+
+<script>
+// Simulate payment success after 5 seconds
+setTimeout(function() {
+    window.location.href = "{% url 'payment_success' %}";
+}, 5000);
+
+// Cancel button simulation
+document.querySelector('.button.cancel').addEventListener('click', function() {
+    if (confirm('Are you sure you want to cancel this payment?')) {
+        alert('Payment cancelled. You can try again from your cart.');
+        window.location.href = "{% url 'cart' %}";
+    }
+});
+</script>
+{% endblock %}

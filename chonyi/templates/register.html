@@ -1,0 +1,110 @@
+<div class="auth-form-container">
+    <h3>Create New Account</h3>
+    <form method="post" action="{% url 'register' %}" class="auth-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="id_username">
+                <i class="fas fa-user"></i> Username
+            </label>
+            {{ form.username }}
+            {% if form.username.errors %}
+            <div class="form-error">{{ form.username.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label for="id_email">
+                <i class="fas fa-envelope"></i> Email
+            </label>
+            {{ form.email }}
+            {% if form.email.errors %}
+            <div class="form-error">{{ form.email.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label for="id_password1">
+                <i class="fas fa-lock"></i> Password
+            </label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}
+            <div class="form-error">{{ form.password1.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label for="id_password2">
+                <i class="fas fa-lock"></i> Confirm Password
+            </label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}
+            <div class="form-error">{{ form.password2.errors }}</div>
+            {% endif %}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">
+            <i class="fas fa-user-plus"></i> Register
+        </button>
+    </form>
+    <div class="auth-footer">
+        <p>Already have an account? <a href="#" id="switchToLogin">Login here</a></p>
+    </div>
+</div>
+
+<style>
+.auth-form-container h3 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: var(--secondary-color);
+    font-size: 1.5rem;
+}
+.auth-form { margin-bottom: 20px; }
+.form-group { margin-bottom: 20px; }
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--dark-color);
+    font-size: 0.95rem;
+}
+.form-group i { margin-right: 8px; color: var(--accent-color); }
+.form-group input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+.form-group input:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(69, 123, 157, 0.2);
+    outline: none;
+}
+.form-error {
+    color: var(--primary-color);
+    font-size: 0.85rem;
+    margin-top: 5px;
+    padding: 5px 8px;
+    background: rgba(230, 57, 70, 0.1);
+    border-radius: 8px;
+}
+.auth-footer {
+    text-align: center;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border-color);
+}
+.auth-footer a {
+    color: var(--accent-color);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+.auth-footer a:hover {
+    color: var(--secondary-color);
+    text-decoration: underline;
+}
+.btn-block {
+    padding: 14px;
+    font-size: 1.05rem;
+    width: 100%;
+}
+</style>

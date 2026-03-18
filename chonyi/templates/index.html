@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Home - Ziani Electronic{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <h1>Welcome to Ziani Electronic</h1>
+        <p class="hero-subtitle">Quality Electronics at Affordable Prices</p>
+        <p class="hero-description">Your one-stop shop for smartphones, laptops, accessories, and more. Fast delivery, secure payments, and excellent customer service.</p>
+        <div class="hero-buttons">
+            <a href="{% url 'products' %}" class="btn btn-primary">
+                <i class="fas fa-shopping-cart"></i> Shop Now
+            </a>
+            <a href="{% url 'about' %}" class="btn btn-secondary">
+                <i class="fas fa-info-circle"></i> About Us
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="featured-products">
+    <div class="section-header">
+        <h2>Featured Products</h2>
+        <a href="{% url 'products' %}" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+    </div>
+    
+    <div class="products-grid">
+        {% for product in featured_products %}
+        <div class="product-card">
+            <div class="product-badge">
+                {% if product.stock < 10 %}
+                <span class="low-stock">Low Stock</span>
+                {% endif %}
+            </div>
+            <div class="product-image">
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" onerror="this.src='{% static 'images/placeholder.png' %}'">
+            </div>
+            <div class="product-info">
+                <h3>{{ product.name }}</h3>
+                <p class="product-description">{{ product.description|truncatewords:10 }}</p>
+                <div class="product-price-section">
+                    <span class="current-price">KES {{ product.price }}</span>
+                </div>
+                <button class="btn-add-to-cart" data-product-id="{{ product.id }}">
+                    <i class="fas fa-cart-plus"></i> Add to Cart
+                </button>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-products">
+            <i class="fas fa-box-open"></i>
+            <h3>No products available</h3>
+            <p>Check back soon for amazing deals!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

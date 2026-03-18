@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Shopping Cart - Ziani Electronic{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Shopping Cart</h1>
+    <p>Review your items before checkout</p>
+</div>
+
+<div class="cart-layout">
+    {% if cart_items %}
+    <div class="cart-items-container">
+        <div style="background:#e3f2fd; padding:15px; border-radius:8px; margin-bottom:20px; border-left:4px solid #457b9d;">
+    <strong>🚚 FREE Delivery in Nairobi:</strong> Orders above KES 10,000 delivered within 24 hours! 
+    Outside Nairobi? KES 500 delivery fee (2-3 days).
+</div>
+        <div class="cart-header">
+            <h2>Your Items ({{ cart_items|length }})</h2>
+            <a href="{% url 'products' %}" class="continue-shopping">
+                <i class="fas fa-arrow-left"></i> Continue Shopping
+            </a>
+        </div>
+        
+        <div class="cart-items">
+            {% for item in cart_items %}
+            <div class="cart-item" data-product-id="{{ item.product.id }}">
+                <div class="cart-item-image">
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" onerror="this.src='{% static 'images/placeholder.jpg' %}'">
+                </div>
+                <div class="cart-item-details">
+                    <h3>{{ item.product.name }}</h3>
+                    <p class="item-price">KES {{ item.product.price }}</p>
+                    <div class="quantity-controls">
+                        <button class="qty-btn decrease" data-action="decrease">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <span class="quantity">{{ item.quantity }}</span>
+                        <button class="qty-btn increase" data-action="increase">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="cart-item-total">
+                    <p class="total-price">KES {{ item.item_total }}</p>
+                    <button class="remove-item" data-action="remove" title="Remove item">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="cart-summary-container">
+        <div class="cart-summary">
+            <h2>Order Summary</h2>
+            <div class="summary-item">
+                <span>Subtotal:</span>
+                <span>KES {{ total }}</span>
+            </div>
+            <div class="summary-item">
+                <span>Delivery:</span>
+                <span class="free">Free</span>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-total">
+                <span>Total:</span>
+                <span class="total-amount">KES {{ total }}</span>
+            </div>
+            
+            <form method="post" action="{% url 'checkout' %}" id="checkoutForm" class="checkout-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="id_phone_number">
+                        <i class="fas fa-mobile-alt"></i> Phone Number for M-Pesa
+                    </label>
+                    {{ form.phone_number }}
+                    <small class="form-hint">{{ form.phone_number.help_text }}</small>
+                    {% if form.phone_number.errors %}
+                    <div class="form-error">{{ form.phone_number.errors }}</div>
+                    {% endif %}
+                </div>
+                <button type="submit" class="btn btn-checkout">
+                    <i class="fas fa-money-bill-wave"></i> Proceed to Payment
+                </button>
+            </form>
+            
+            <div class="payment-security">
+                <p><i class="fas fa-lock"></i> Secure M-Pesa payment via STK Push</p>
+                <p><i class="fas fa-shield-alt"></i> 100% money back guarantee</p>
+            </div>
+            <div style="text-align:center; margin-top:20px; padding:15px; background:#f8f9fa; border-radius:8px;">
+    <h4>Accepted Payment Methods:</h4>
+    <div style="display:flex; justify-content:center; gap:15px; margin-top:10px;">
+        <span style="font-weight:bold; color:#e63946;">M-Pesa</span>
+        <span>Airtel Money</span>
+        <span>Card</span>
+        <span>Cash on Delivery</span>
+    </div>
+</div>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-cart">
+        <i class="fas fa-shopping-cart"></i>
+        <h2>Your cart is empty</h2>
+        <p>Add some products to your cart to see them here</p>
+        <a href="{% url 'products' %}" class="btn btn-primary">
+            <i class="fas fa-shopping-bag"></i> Continue Shopping
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Quantity controls
+    document.querySelectorAll('.qty-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const cartItem = this.closest('.cart-item');
+            const productId = cartItem.getAttribute('data-product-id');
+            const action = this.getAttribute('data-action');
+            updateCartItem(productId, action);
+        });
+    });
+    
+    // Remove item
+    document.querySelectorAll('.remove-item').forEach(button => {
+        button.addEventListener('click', function() {
+            const cartItem = this.closest('.cart-item');
+            const productId = cartItem.getAttribute('data-product-id');
+            if (confirm('Remove this item from your cart?')) {
+                updateCartItem(productId, 'remove');
+            }
+        });
+    });
+    
+    // Form validation
+    const checkoutForm = document.getElementById('checkoutForm');
+    if (checkoutForm) {
+        checkoutForm.addEventListener('submit', function(e) {
+            const phoneInput = document.getElementById('id_phone_number');
+            const phoneValue = phoneInput.value.trim();
+            
+            if (!phoneValue) {
+                e.preventDefault();
+                alert('Please enter your phone number for M-Pesa payment');
+                phoneInput.focus();
+                return;
+            }
+            
+            if (!confirm('You will receive an M-Pesa prompt on your phone to complete this payment. Continue?')) {
+                e.preventDefault();
+            }
+        });
+    }
+    
+    function updateCartItem(productId, action) {
+        fetch('{% url "update_cart" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                product_id: productId,
+                action: action
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.message || 'Error updating cart');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred. Please try again.');
+        });
+    }
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+{% endblock %}
